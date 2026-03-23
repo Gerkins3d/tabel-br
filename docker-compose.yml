@@ -1,0 +1,47 @@
+# Локальный запуск проекта через Docker
+# 
+# Запуск:
+#   docker compose up -d
+#
+# Остановка:
+#   docker compose down
+
+services:
+  php:
+    build: .
+    container_name: br-php
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: mysql
+      DB_NAME: br_tabel
+      DB_USER: br_user
+      DB_PASS: br_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    working_dir: /var/www/html
+
+  mysql:
+    image: mysql:8.0
+    container_name: br-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: br_tabel
+      MYSQL_USER: br_user
+      MYSQL_PASSWORD: br_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
