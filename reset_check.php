@@ -6,7 +6,8 @@
 
 require_once __DIR__ . '/config.php';
 
-function check_and_reset_if_needed($mysqli) {
+function check_and_reset_if_needed($mysqli)
+{
     if (!$mysqli) {
         return false;
     }
@@ -14,7 +15,7 @@ function check_and_reset_if_needed($mysqli) {
     $targetDate = '';
     $lastResetTarget = '';
 
-    $res = $mysqli->query("SELECT `key`, `value` FROM config WHERE `key` IN ('target_date', 'last_reset_target')");
+    $res = $mysqli->query("SELECT `key`, `value` FROM br_tabel_config WHERE `key` IN ('target_date', 'last_reset_target')");
     if ($res) {
         while ($row = $res->fetch_assoc()) {
             if ($row['key'] === 'target_date') {
@@ -42,10 +43,10 @@ function check_and_reset_if_needed($mysqli) {
     }
 
     // Сброс: очищаем reason, substitute, updated_at у всех сотрудников
-    $mysqli->query("UPDATE employees SET reason = '', substitute = '', updated_at = NULL");
+    $mysqli->query("UPDATE br_tabel_employees SET reason = '', substitute = '', updated_at = NULL");
 
     // Запоминаем, что сброс выполнен для данной целевой даты
-    $stmt = $mysqli->prepare("INSERT INTO config (`key`, `value`) VALUES ('last_reset_target', ?) ON DUPLICATE KEY UPDATE `value` = ?");
+    $stmt = $mysqli->prepare("INSERT INTO br_tabel_config (`key`, `value`) VALUES ('last_reset_target', ?) ON DUPLICATE KEY UPDATE `value` = ?");
     $stmt->bind_param('ss', $targetDate, $targetDate);
     $stmt->execute();
     $stmt->close();

@@ -16,7 +16,7 @@ $action = isset($_POST['action']) ? $_POST['action'] : '';
 switch ($action) {
     case 'save_target_date':
         $target = isset($_POST['target_date']) ? trim($_POST['target_date']) : '';
-        $stmt = $mysqli->prepare("INSERT INTO config (`key`, `value`) VALUES ('target_date', ?) ON DUPLICATE KEY UPDATE `value` = ?");
+        $stmt = $mysqli->prepare("INSERT INTO br_tabel_config (`key`, `value`) VALUES ('target_date', ?) ON DUPLICATE KEY UPDATE `value` = ?");
         $stmt->bind_param('ss', $target, $target);
         $stmt->execute();
         $stmt->close();
@@ -30,7 +30,7 @@ switch ($action) {
             break;
         }
         $hash = password_hash($pwd, PASSWORD_DEFAULT);
-        $stmt = $mysqli->prepare("INSERT INTO config (`key`, `value`) VALUES ('admin_password_hash', ?) ON DUPLICATE KEY UPDATE `value` = ?");
+        $stmt = $mysqli->prepare("INSERT INTO br_tabel_config (`key`, `value`) VALUES ('admin_password_hash', ?) ON DUPLICATE KEY UPDATE `value` = ?");
         $stmt->bind_param('ss', $hash, $hash);
         $stmt->execute();
         $stmt->close();
@@ -46,7 +46,7 @@ switch ($action) {
             break;
         }
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $mysqli->prepare("INSERT INTO sections (title, login, password_hash, sort_order) VALUES (?, ?, ?, 0)");
+        $stmt = $mysqli->prepare("INSERT INTO br_tabel_sections (title, login, password_hash, sort_order) VALUES (?, ?, ?, 0)");
         $stmt->bind_param('sss', $title, $login, $hash);
         if ($stmt->execute()) {
             echo json_encode(array('success' => true), JSON_UNESCAPED_UNICODE);
@@ -63,7 +63,7 @@ switch ($action) {
             echo json_encode(array('success' => false, 'message' => 'Неверные данные.'), JSON_UNESCAPED_UNICODE);
             break;
         }
-        $stmt = $mysqli->prepare("UPDATE sections SET title = ? WHERE id = ?");
+        $stmt = $mysqli->prepare("UPDATE br_tabel_sections SET title = ? WHERE id = ?");
         $stmt->bind_param('si', $title, $sid);
         $stmt->execute();
         $stmt->close();
@@ -76,7 +76,7 @@ switch ($action) {
             echo json_encode(array('success' => false, 'message' => 'Неверный раздел.'), JSON_UNESCAPED_UNICODE);
             break;
         }
-        $stmt = $mysqli->prepare("DELETE FROM sections WHERE id = ?");
+        $stmt = $mysqli->prepare("DELETE FROM br_tabel_sections WHERE id = ?");
         $stmt->bind_param('i', $sid);
         $stmt->execute();
         $stmt->close();
@@ -91,7 +91,7 @@ switch ($action) {
         }
         $newPwd = substr(md5(uniqid(mt_rand(), true)), 0, 8);
         $hash = password_hash($newPwd, PASSWORD_DEFAULT);
-        $stmt = $mysqli->prepare("UPDATE sections SET password_hash = ? WHERE id = ?");
+        $stmt = $mysqli->prepare("UPDATE br_tabel_sections SET password_hash = ? WHERE id = ?");
         $stmt->bind_param('si', $hash, $sid);
         $stmt->execute();
         $stmt->close();
@@ -104,7 +104,7 @@ switch ($action) {
             echo json_encode(array('success' => false, 'message' => 'Неверный раздел.'), JSON_UNESCAPED_UNICODE);
             break;
         }
-        $stmt = $mysqli->prepare("SELECT id, num, position, `rank`, fio FROM employees WHERE section_id = ? ORDER BY sort_order ASC, num ASC, id ASC");
+        $stmt = $mysqli->prepare("SELECT id, num, position, `rank`, fio, selected_fio, is_custom_fio, is_absent FROM br_tabel_employees WHERE section_id = ? ORDER BY sort_order ASC, num ASC, id ASC");
         $stmt->bind_param('i', $sid);
         $stmt->execute();
         $res = $stmt->get_result();
@@ -126,7 +126,7 @@ switch ($action) {
             echo json_encode(array('success' => false, 'message' => 'Заполните ФИО и выберите раздел.'), JSON_UNESCAPED_UNICODE);
             break;
         }
-        $stmt = $mysqli->prepare("INSERT INTO employees (section_id, num, position, `rank`, fio, sort_order) VALUES (?, ?, ?, ?, ?, 0)");
+        $stmt = $mysqli->prepare("INSERT INTO br_tabel_employees (section_id, num, position, `rank`, fio, sort_order) VALUES (?, ?, ?, ?, ?, 0)");
         $stmt->bind_param('iisss', $sid, $num, $position, $rank, $fio);
         $stmt->execute();
         $stmt->close();
@@ -143,7 +143,7 @@ switch ($action) {
             echo json_encode(array('success' => false, 'message' => 'Неверный сотрудник.'), JSON_UNESCAPED_UNICODE);
             break;
         }
-        $stmt = $mysqli->prepare("UPDATE employees SET num = ?, position = ?, `rank` = ?, fio = ? WHERE id = ?");
+        $stmt = $mysqli->prepare("UPDATE br_tabel_employees SET num = ?, position = ?, `rank` = ?, fio = ? WHERE id = ?");
         $stmt->bind_param('isssi', $num, $position, $rank, $fio, $eid);
         $stmt->execute();
         $stmt->close();
@@ -156,7 +156,7 @@ switch ($action) {
             echo json_encode(array('success' => false, 'message' => 'Неверный сотрудник.'), JSON_UNESCAPED_UNICODE);
             break;
         }
-        $stmt = $mysqli->prepare("DELETE FROM employees WHERE id = ?");
+        $stmt = $mysqli->prepare("DELETE FROM br_tabel_employees WHERE id = ?");
         $stmt->bind_param('i', $eid);
         $stmt->execute();
         $stmt->close();

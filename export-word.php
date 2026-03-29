@@ -24,33 +24,40 @@ $all_data = gather_all_data_for_export($mysqli);
 //   - section: array('type' => 'section', 'title' => 'НАЗВАНИЕ РАЗДЕЛА')
 //   - employee: array('id', 'num', 'position', 'rank', 'fio', 'reason', 'substitute', 'updatedAt')
 
-function xml_escape($value) {
-    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+function xml_escape($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
-function format_dt($val) {
-    if (!$val) return '';
+function format_dt($val)
+{
+    if (!$val)
+        return '';
     $ts = strtotime($val);
-    if ($ts === false) return '';
+    if ($ts === false)
+        return '';
     return date('d.m.Y H:i', $ts);
 }
 
-function w_p($text, $bold) {
+function w_p($text, $bold)
+{
     $t = xml_escape($text);
     $rPr = $bold ? '<w:rPr><w:b/></w:rPr>' : '';
     return '<w:p><w:r>' . $rPr . '<w:t xml:space="preserve">' . $t . '</w:t></w:r></w:p>';
 }
 
-function w_tc($text, $bold) {
+function w_tc($text, $bold)
+{
     $t = xml_escape($text);
     $rPr = $bold ? '<w:rPr><w:b/></w:rPr>' : '';
     return '<w:tc><w:tcPr/><w:p><w:r>' . $rPr . '<w:t xml:space="preserve">' . $t . '</w:t></w:r></w:p></w:tc>';
 }
 
-function w_tc_span($text, $bold, $colspan) {
+function w_tc_span($text, $bold, $colspan)
+{
     $t = xml_escape($text);
     $rPr = $bold ? '<w:rPr><w:b/></w:rPr>' : '';
-    $gridSpan = $colspan > 1 ? '<w:gridSpan w:val="' . (int)$colspan . '"/>' : '';
+    $gridSpan = $colspan > 1 ? '<w:gridSpan w:val="' . (int) $colspan . '"/>' : '';
     return '<w:tc><w:tcPr>' . $gridSpan . '</w:tcPr><w:p><w:r>' . $rPr . '<w:t xml:space="preserve">' . $t . '</w:t></w:r></w:p></w:tc>';
 }
 
@@ -84,7 +91,6 @@ $doc .= w_tc('Должность', true);
 $doc .= w_tc('Звание', true);
 $doc .= w_tc('ФИО', true);
 $doc .= w_tc('Причина отсутствия', true);
-$doc .= w_tc('Кто замещает', true);
 $doc .= w_tc('Дата уточнения', true);
 $doc .= '</w:tr>';
 
@@ -102,7 +108,6 @@ for ($i = 0; $i < count($all_data); $i++) {
         $doc .= w_tc(isset($r['rank']) ? $r['rank'] : '', false);
         $doc .= w_tc(isset($r['fio']) ? $r['fio'] : '', false);
         $doc .= w_tc(isset($r['reason']) ? $r['reason'] : '', false);
-        $doc .= w_tc(isset($r['substitute']) ? $r['substitute'] : '', false);
         $doc .= w_tc(format_dt(isset($r['updatedAt']) ? $r['updatedAt'] : ''), false);
         $doc .= '</w:tr>';
     }

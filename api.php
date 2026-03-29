@@ -28,22 +28,22 @@ if ($method === 'GET') {
 
     $rows = array();
 
-    $sectionsRes = $mysqli->query("SELECT id, title FROM sections ORDER BY sort_order ASC, id ASC");
+    $sectionsRes = $mysqli->query("SELECT id, title FROM br_tabel_sections ORDER BY sort_order ASC, id ASC");
     if (!$sectionsRes) {
         echo json_encode(array('success' => false, 'message' => 'Ошибка получения разделов.'), JSON_UNESCAPED_UNICODE);
         exit;
     }
 
     while ($sec = $sectionsRes->fetch_assoc()) {
-        $sid = (int)$sec['id'];
+        $sid = (int) $sec['id'];
         if ($sectionId !== null && $sid !== $sectionId) {
             continue; // Исполнитель видит только свой раздел
         }
 
         $rows[] = array('type' => 'section', 'title' => $sec['title']);
 
-        $stmt = $mysqli->prepare("SELECT id, num, position, `rank`, fio, reason, substitute, updated_at 
-            FROM employees WHERE section_id = ? ORDER BY sort_order ASC, num ASC, id ASC");
+        $stmt = $mysqli->prepare("SELECT id, num, position, `rank`, fio, selected_fio, is_custom_fio, is_absent, reason, updated_at 
+            FROM br_tabel_employees WHERE section_id = ? ORDER BY sort_order ASC, num ASC, id ASC");
         $stmt->bind_param('i', $sid);
         $stmt->execute();
         $empRes = $stmt->get_result();
@@ -51,13 +51,15 @@ if ($method === 'GET') {
 
         while ($e = $empRes->fetch_assoc()) {
             $rows[] = array(
-                'id' => (int)$e['id'],
-                'num' => (int)$e['num'],
+                'id' => (int) $e['id'],
+                'num' => (int) $e['num'],
                 'position' => $e['position'],
                 'rank' => $e['rank'],
                 'fio' => $e['fio'],
+                'selected_fio' => $e['selected_fio'],
+                'is_custom_fio' => (int) $e['is_custom_fio'],
+                'is_absent' => (int) $e['is_absent'],
                 'reason' => $e['reason'],
-                'substitute' => $e['substitute'],
                 'updatedAt' => $e['updated_at'] ? date('c', strtotime($e['updated_at'])) : null
             );
         }
@@ -76,11 +78,20 @@ if ($method === 'POST') {
 
     if ($action === 'update') {
         $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
+        $rank = isset($_POST['rank']) ? trim($_POST['rank']) : '';
+        $selected_fio = isset($_POST['selected_fio']) ? trim($_POST['selected_fio']) : '';
+        $is_custom_fio = isset($_POST['is_custom_fio']) ? intval($_POST['is_custom_fio']) : 0;
+        $is_absent = isset($_POST['is_absent']) ? intval($_POST['is_absent']) : 0;
         $reason = isset($_POST['reason']) ? trim($_POST['reason']) : '';
-        $substitute = isset($_POST['substitute']) ? trim($_POST['substitute']) : '';
 
+        $rank = mb_substr($rank, 0, 255, 'UTF-8');
+        $selected_fio = mb_substr($selected_fio, 0, 255, 'UTF-8');
         $reason = mb_substr($reason, 0, 500, 'UTF-8');
-        $substitute = mb_substr($substitute, 0, 500, 'UTF-8');
+
+        if ($is_absent && mb_strlen($reason, 'UTF-8') < 30) {
+            echo json_encode(array('success' => false, 'message' => 'Причина отсутствия на построении должна быть не менее 30 символов!'), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
 
         if ($id <= 0) {
             echo json_encode(array('success' => false, 'message' => 'Неверный идентификатор записи.'), JSON_UNESCAPED_UNICODE);
@@ -90,7 +101,7 @@ if ($method === 'POST') {
         // Исполнитель может обновлять только сотрудников своего раздела
         if (is_executor()) {
             $sid = get_executor_section_id();
-            $stmt = $mysqli->prepare("SELECT id FROM employees WHERE id = ? AND section_id = ? LIMIT 1");
+            $stmt = $mysqli->prepare("SELECT id FROM br_tabel_employees WHERE id = ? AND section_id = ? LIMIT 1");
             $stmt->bind_param('ii', $id, $sid);
             $stmt->execute();
             $res = $stmt->get_result();
@@ -103,8 +114,8 @@ if ($method === 'POST') {
         }
 
         $updatedAt = date('Y-m-d H:i:s');
-        $stmt = $mysqli->prepare("UPDATE employees SET reason = ?, substitute = ?, updated_at = ? WHERE id = ?");
-        $stmt->bind_param('sssi', $reason, $substitute, $updatedAt, $id);
+        $stmt = $mysqli->prepare("UPDATE br_tabel_employees SET `rank` = ?, selected_fio = ?, is_custom_fio = ?, is_absent = ?, reason = ?, updated_at = ? WHERE id = ?");
+        $stmt->bind_param('ssiisss', $rank, $selected_fio, $is_custom_fio, $is_absent, $reason, $updatedAt, $id);
 
         if (!$stmt->execute()) {
             echo json_encode(array('success' => false, 'message' => 'Ошибка обновления.'), JSON_UNESCAPED_UNICODE);

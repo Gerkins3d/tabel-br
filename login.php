@@ -34,37 +34,42 @@ ob_end_flush();
 ?>
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <title>Вход в систему</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/tailwind.css">
 </head>
+
 <body class="bg-gray-100 min-h-screen flex items-center justify-center">
-<div class="bg-white shadow rounded-lg p-8 max-w-sm w-full">
-    <h1 class="text-xl font-bold mb-6 text-gray-800 text-center">Уточнение фамилий</h1>
-    <p class="text-sm text-gray-500 mb-4 text-center">Войдите в систему</p>
+    <div class="bg-white shadow rounded-lg p-8 max-w-sm w-full">
+        <h1 class="text-xl font-bold mb-6 text-gray-800 text-center">Уточнение фамилий</h1>
+        <p class="text-sm text-gray-500 mb-4 text-center">Войдите в систему</p>
 
-    <?php if ($error): ?>
-    <div class="mb-4 p-3 bg-red-100 text-red-700 text-sm rounded"><?php echo htmlspecialchars($error); ?></div>
-    <?php endif; ?>
+        <?php if ($error): ?>
+            <div class="mb-4 p-3 bg-red-100 text-red-700 text-sm rounded"><?php echo htmlspecialchars($error); ?></div>
+        <?php endif; ?>
 
-    <form method="POST" action="/login.php">
-        <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 mb-1">Логин</label>
-            <input type="text" name="login" value="<?php echo htmlspecialchars(isset($_POST['login']) ? $_POST['login'] : ''); ?>" 
-                   class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500" 
-                   required autofocus>
-        </div>
-        <div class="mb-6">
-            <label class="block text-sm font-medium text-gray-700 mb-1">Пароль</label>
-            <input type="password" name="password" 
-                   class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500" 
-                   required>
-        </div>
-        <button type="submit" class="w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700 focus:outline-none">
-            Войти
-        </button>
-    </form>
-</div>
+        <form method="POST" action="/login.php">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Логин</label>
+                <input type="text" name="login"
+                    value="<?php echo htmlspecialchars(isset($_POST['login']) ? $_POST['login'] : ''); ?>"
+                    class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    required autofocus>
+            </div>
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Пароль</label>
+                <input type="password" name="password"
+                    class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    required>
+            </div>
+            <button type="submit"
+                class="w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700 focus:outline-none">
+                Войти
+            </button>
+        </form>
+    </div>
 </body>
+
 </html>
